@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glass Material Editor — Full Version</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b0c;
+      color: white;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 340px;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid rgba(255,255,255,0.12);
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .section {
+      margin-bottom: 28px;
+      padding: 1em;
+    }
+    .section-title {
+      font-size: 14px;
+      opacity: 0.5;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 15px;
+    }
+    label {
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+
+    /* COLOR PICKER */
+    .color-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15);
+      overflow: hidden;
+    }
+    .color-input input {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+
+    /* PREVIEW AREA */
+    .preview {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Glass Component */
+    .glass-box {
+      width: 360px;
+      height: 360px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(14px) brightness(1);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+      transition: .15s ease-in-out;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2 style="margin-top:0; margin-bottom:20px">Glass Material Editor</h2>
+
+    <div class="section">
+      <div class="section-title">Background</div>
+
+      <div class="control">
+        <label>Color</label>
+        <div class="color-input">
+          <input type="color" id="bgColor" value="#ffffff">
+        </div>
+      </div>
+
+      <div class="control">
+        <label>Opacity</label>
+        <input type="range" id="opacity" min="0" max="1" step="0.01" value="0.2">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Effects</div>
+
+      <div class="control">
+        <label>Blur</label>
+        <input type="range" id="blur" min="0" max="50" step="1" value="14">
+      </div>
+
+      <div class="control">
+        <label>Brightness</label>
+        <input type="range" id="brightness" min="0.2" max="2" step="0.01" value="1">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Border</div>
+
+      <div class="control">
+        <label>Border Size</label>
+        <input type="range" id="borderSize" min="0" max="5" step="0.5" value="1">
+      </div>
+
+      <div class="control">
+        <label>Border Color</label>
+        <div class="color-input">
+          <input type="color" id="borderColor" value="#ffffff">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="preview">
+    <div class="glass-box" id="glassBox">
+
+    <div class="section">
+      <div class="section-title">Text</div>
+
+      <div class="control">
+        <label>Write Text</label>
+        <input type="text" id="glassTextInput" placeholder="Type something..." style="padding:10px;border-radius:6px;border:none;background:rgba(255,255,255,0.1);color:white;">
+      </div>
+
+      <div class="control">
+        <label>Text Color</label>
+        <div class="color-input">
+          <input type="color" id="textColor" value="#ffffff">
+        </div>
+      </div>
+
+      <button id="copyCodeBtn" style="padding:12px;background:#ffffff10;border:1px solid #ffffff30;color:white;border-radius:8px;cursor:pointer;">Copy CSS Code</button>
+      <textarea id="codeOutput" readonly style="width:100%;height:110px;margin-top:10px;background:#0002;color:white;border:1px solid #ffffff22;border-radius:6px;padding:10px;"></textarea>
+    </div>
+
+  </div>
+
+  <div class="preview">
+    <div class="glass-box" id="glassBox">
+      <div id="glassText" style="font-size:24px;text-align:center;padding:20px;color:white;"></div>
+    </div>
+  </div>
+
+<script>
+  const box = document.getElementById('glassBox');
+
+  const bgColor = document.getElementById('bgColor');
+  const opacity = document.getElementById('opacity');
+
+  const blur = document.getElementById('blur');
+  const brightness = document.getElementById('brightness');
+
+  const borderSize = document.getElementById('borderSize');
+  const borderColor = document.getElementById('borderColor');
+
+  function updateGlass() {
+    const bg = bgColor.value;
+    const op = opacity.value;
+
+    box.style.background = hexToRgba(bg, op);
+    box.style.backdropFilter = `blur(${blur.value}px) brightness(${brightness.value})`;
+
+    box.style.border = `${borderSize.value}px solid ${borderColor.value + '55'}`;
+  }
+
+  function hexToRgba(hex, alpha) {
+    const r = parseInt(hex.substr(1,2), 16);
+    const g = parseInt(hex.substr(3,2), 16);
+    const b = parseInt(hex.substr(5,2), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  document.querySelectorAll('input').forEach(i => {
+    i.addEventListener('input', updateGlass);
+  });
+
+  updateGlass();
+
+  // TEXT UPDATE
+  const glassTextInput = document.getElementById('glassTextInput');
+  const glassText = document.getElementById('glassText');
+  const textColor = document.getElementById('textColor');
+
+  function updateText() {
+    glassText.innerText = glassTextInput.value;
+    glassText.style.color = textColor.value;
+  }
+
+  glassTextInput.addEventListener('input', updateText);
+  textColor.addEventListener('input', updateText);
+  updateText();
+
+  // COPY CSS CODE
+  const copyBtn = document.getElementById('copyCodeBtn');
+  const codeOutput = document.getElementById('codeOutput');
+
+  function generateCssCode() {
+    const css = `background: ${box.style.background};
+backdrop-filter: ${box.style.backdropFilter};
+border: ${box.style.border};
+box-shadow: 0 8px 40px rgba(0,0,0,0.35);`;
+    codeOutput.value = css;
+  }
+
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', generateCssCode));
+  generateCssCode();
+
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(codeOutput.value);
+    copyBtn.innerText = 'Copied!';
+    setTimeout(()=> copyBtn.innerText = 'Copy CSS Code', 1200);
+  });
+</script>
+
+</body>
+</html>
